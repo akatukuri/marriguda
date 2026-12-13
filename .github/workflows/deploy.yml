@@ -1,0 +1,84 @@
+name: Production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_ref:
+        description: Git ref to release
+        required: true
+        default: main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_URL: postgresql://marriguda:build-only@127.0.0.1:5432/marriguda
+      JWT_SECRET: build-only-secret-that-is-long-enough-for-validation
+      WEB_ORIGIN: https://marriguda.example
+      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run api:build
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/setup-buildx-action@v3
+      - name: Publish API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}/api:${{ github.sha }}
+            ghcr.io/${{ github.repository }}/api:main
+      - name: Apply production database migrations
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "PRODUCTION_DATABASE_URL is required for a production release."
+            exit 1
+          fi
+          npm run db:deploy
+      - name: Deploy the static site to Cloudflare Pages
+        if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name ${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch main
+      - name: Trigger the configured API host
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.API_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$DEPLOY_HOOK_URL" ]; then
+            curl --fail --silent --show-error --request POST "$DEPLOY_HOOK_URL"
+          fi
+      - name: Save web build artifact when no Pages project is configured
+        if: ${{ vars.CLOUDFLARE_PAGES_PROJECT == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: marriguda-web-${{ github.sha }}
+          path: dist
+          if-no-files-found: error

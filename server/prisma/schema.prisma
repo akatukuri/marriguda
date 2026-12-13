@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MessageStatus {
+  NEW
+  IN_REVIEW
+  RESOLVED
+  SPAM
+}
+
+enum RoleCode {
+  ADMIN
+  EDITOR
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique @db.VarChar(254)
+  passwordHash String       @map("password_hash") @db.VarChar(255)
+  displayName  String       @map("display_name") @db.VarChar(100)
+  isActive     Boolean      @default(true) @map("is_active")
+  tokenVersion Int          @default(0) @map("token_version")
+  lastLoginAt  DateTime?    @map("last_login_at") @db.Timestamptz(3)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  roles        UserRole[]
+
+  @@index([isActive, createdAt])
+  @@map("users")
+}
+
+model Role {
+  id        String     @id @default(cuid())
+  code      RoleCode   @unique
+  name      String     @db.VarChar(80)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  users     UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId String @map("user_id")
+  roleId String @map("role_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId, userId])
+  @@map("user_roles")
+}
+
+model Attraction {
+  id            String        @id @default(cuid())
+  slug          String        @unique @db.VarChar(160)
+  name          String        @db.VarChar(160)
+  category      String        @db.VarChar(80)
+  summary       String        @db.VarChar(320)
+  body          String        @db.Text
+  coverImageUrl String?       @map("cover_image_url") @db.VarChar(2048)
+  imageAlt      String?       @map("image_alt") @db.VarChar(240)
+  latitude      Decimal?      @db.Decimal(9, 6)
+  longitude     Decimal?      @db.Decimal(9, 6)
+  status        PublishStatus @default(DRAFT)
+  publishedAt   DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  galleryImages GalleryImage[]
+
+  @@index([status, publishedAt])
+  @@index([category, status])
+  @@map("attractions")
+}
+
+model Festival {
+  id          String        @id @default(cuid())
+  slug        String        @unique @db.VarChar(160)
+  name        String        @db.VarChar(160)
+  summary     String        @db.VarChar(320)
+  body        String        @db.Text
+  startsOn    DateTime?     @map("starts_on") @db.Date
+  endsOn      DateTime?     @map("ends_on") @db.Date
+  status      PublishStatus @default(DRAFT)
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  events      Event[]
+
+  @@index([status, startsOn])
+  @@map("festivals")
+}
+
+model Event {
+  id            String        @id @default(cuid())
+  slug          String        @unique @db.VarChar(160)
+  title         String        @db.VarChar(160)
+  category      String        @db.VarChar(80)
+  summary       String        @db.VarChar(320)
+  body          String        @db.Text
+  startsAt      DateTime?     @map("starts_at") @db.Timestamptz(3)
+  endsAt        DateTime?     @map("ends_at") @db.Timestamptz(3)
+  venue         String?       @db.VarChar(200)
+  coverImageUrl String?       @map("cover_image_url") @db.VarChar(2048)
+  imageAlt      String?       @map("image_alt") @db.VarChar(240)
+  status        PublishStatus @default(DRAFT)
+  festivalId    String?       @map("festival_id")
+  festival      Festival?     @relation(fields: [festivalId], references: [id], onDelete: SetNull)
+  publishedAt   DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  galleryImages GalleryImage[]
+
+  @@index([status, startsAt])
+  @@index([festivalId, startsAt])
+  @@map("events")
+}
+
+model GalleryImage {
+  id            String      @id @default(cuid())
+  imageUrl      String      @map("image_url") @db.VarChar(2048)
+  altText       String      @map("alt_text") @db.VarChar(240)
+  caption       String?     @db.VarChar(320)
+  sortOrder     Int         @default(0) @map("sort_order")
+  isPublished   Boolean     @default(false) @map("is_published")
+  attractionId  String?     @map("attraction_id")
+  eventId       String?     @map("event_id")
+  attraction    Attraction? @relation(fields: [attractionId], references: [id], onDelete: SetNull)
+  event         Event?      @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([isPublished, sortOrder])
+  @@index([attractionId])
+  @@index([eventId])
+  @@map("gallery_images")
+}
+
+model CommunityProject {
+  id          String        @id @default(cuid())
+  slug        String        @unique @db.VarChar(160)
+  title       String        @db.VarChar(160)
+  summary     String        @db.VarChar(320)
+  body        String        @db.Text
+  status      PublishStatus @default(DRAFT)
+  startsOn    DateTime?     @map("starts_on") @db.Date
+  endsOn      DateTime?     @map("ends_on") @db.Date
+  imageUrl    String?       @map("image_url") @db.VarChar(2048)
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, startsOn])
+  @@map("community_projects")
+}
+
+model Testimonial {
+  id          String        @id @default(cuid())
+  quote       String        @db.VarChar(1000)
+  authorName  String        @map("author_name") @db.VarChar(120)
+  authorLabel String?       @map("author_label") @db.VarChar(120)
+  status      PublishStatus @default(DRAFT)
+  approvedAt  DateTime?     @map("approved_at") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([status, approvedAt])
+  @@map("testimonials")
+}
+
+model ContactMessage {
+  id           String        @id @default(cuid())
+  name         String        @db.VarChar(100)
+  email        String        @db.VarChar(254)
+  subject      String        @db.VarChar(120)
+  message      String        @db.VarChar(3000)
+  status       MessageStatus @default(NEW)
+  sourceIpHash String?       @map("source_ip_hash") @db.VarChar(128)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([email, createdAt])
+  @@map("contact_messages")
+}
+
+model VillageService {
+  id          String        @id @default(cuid())
+  slug        String        @unique @db.VarChar(160)
+  name        String        @db.VarChar(160)
+  category    String        @db.VarChar(80)
+  summary     String        @db.VarChar(320)
+  phone       String?       @db.VarChar(40)
+  email       String?       @db.VarChar(254)
+  address     String?       @db.VarChar(320)
+  websiteUrl  String?       @map("website_url") @db.VarChar(2048)
+  openingHours Json?        @map("opening_hours")
+  status      PublishStatus @default(DRAFT)
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([category, status])
+  @@index([status, publishedAt])
+  @@map("village_services")
+}

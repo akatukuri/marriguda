@@ -1,0 +1,19 @@
+@use '../../styles/tokens' as theme;
+
+.root {
+  h2 {
+    margin-bottom: 0.85rem;
+    color: theme.$color-ink;
+    font-family: theme.$font-serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+}
+
+.description {
+  max-width: 44ch;
+  margin: 0;
+  color: theme.$color-muted;
+}
