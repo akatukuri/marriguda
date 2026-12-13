@@ -120,8 +120,8 @@ export function ContentPage({ pageKey }: { pageKey: keyof typeof pages }) {
                   </Reveal>
                 ))}
                 <p className="content-note">
-                  Photography shown is illustrative. Replace it with images selected and approved
-                  by the village community.
+                  Photography shown is illustrative. Replace it with images selected and approved by
+                  the village community.
                 </p>
               </div>
             ) : pageKey === 'events' ? (

@@ -130,7 +130,8 @@ export const pages: Record<string, PageContent> = {
     highlights: [
       {
         title: 'Shivannaguda Balancing Reservoir',
-        description: 'The Shivannaguda Balancing Reservoir, popularly known as Cherlagudem Reservoir, is one of the largest and most important water bodies in the region. Built as part of the Dindi Lift Irrigation Scheme, the reservoir stores and distributes water for agriculture and drinking purposes across nearby areas.',
+        description:
+          'The Shivannaguda Balancing Reservoir, popularly known as Cherlagudem Reservoir, is one of the largest and most important water bodies in the region. Built as part of the Dindi Lift Irrigation Scheme, the reservoir stores and distributes water for agriculture and drinking purposes across nearby areas.',
       },
       {
         title: 'Bugga Sri Lakshmi Narasimha Swamy Temple',
