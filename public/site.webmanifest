@@ -1,0 +1,12 @@
+{
+  "name": "Marriguda Village",
+  "short_name": "Marriguda",
+  "description": "Discover the landscapes, heritage and community of Marriguda.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#183D31",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

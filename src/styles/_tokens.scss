@@ -1,0 +1,35 @@
+$color-ink: #1d2823;
+$color-muted: #67716b;
+$font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+
+:root {
+  color-scheme: light;
+  --color-white: #ffffff;
+  --color-primary: #f26522;
+  --color-primary-ink: #b54512;
+  --color-secondary: #ee802f;
+  --color-highlight: #ffa500;
+  --color-primary-hover: var(--color-secondary);
+  --color-primary-soft: #fce9e1;
+  --color-nature: #275444;
+  --color-nature-deep: #183d31;
+  --color-nature-soft: #e8eee8;
+  --color-cream: #ffffff;
+  --color-paper: var(--color-white);
+  --color-earth: #796b57;
+  --color-sky: #dbe7e4;
+  --color-sage: #e9eee6;
+  --color-ink: #1d2823;
+  --color-muted: #67716b;
+  --color-line: #dedfd6;
+  --color-error: #a33128;
+  --shadow-soft: 0 18px 48px rgb(30 43 36 / 9%);
+  --shadow-card: 0 10px 28px rgb(29 40 35 / 7%);
+  --radius-card: 1.25rem;
+  --page-width: 1448px;
+  --page-gutter: clamp(1.25rem, 5vw, 5rem);
+  --font-sans:
+    Arial, Helvetica, Verdana, Inter, 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+}

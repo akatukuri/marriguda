@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+server/dist
+server/src/generated/prisma
+.git
+.env
+.env.*
+server/.env
+server/.env.*

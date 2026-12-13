@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-village-white: #ffffff;
+  --color-village-primary: #f26522;
+  --color-village-primary-ink: #b54512;
+  --color-village-secondary: #ee802f;
+  --color-village-highlight: #ffa500;
+  --color-village-primary-hover: #ee802f;
+  --color-village-primary-soft: #fce9e1;
+  --color-village-forest: #275444;
+  --color-village-cream: #f7f6ef;
+  --color-village-earth: #796b57;
+  --color-village-sky: #b6d0d0;
+  --color-village-sage: #dbe3d6;
+}
