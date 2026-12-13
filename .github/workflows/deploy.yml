@@ -77,7 +77,7 @@ jobs:
           fi
       - name: Save web build artifact when no Pages project is configured
         if: ${{ vars.CLOUDFLARE_PAGES_PROJECT == '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: marriguda-web-${{ github.sha }}
           path: dist
